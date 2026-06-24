@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Grant Management Portal",
+    "description": "Complete API collection for the Grant Management Portal with JWT authentication, RBAC, and Google OAuth2.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["var jsonData = pm.response.json();", "pm.collectionVariables.set('token', jsonData.accessToken);"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Google OAuth Login",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/auth/google", "host": ["{{base_url}}"], "path": ["api", "auth", "google"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/users", "host": ["{{base_url}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "Assign Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleName\": \"GRANTOR\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/users/:userId/roles", "host": ["{{base_url}}"], "path": ["api", "users", ":userId", "roles"], "variable": [{ "key": "userId", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grants",
+      "item": [
+        {
+          "name": "Create Grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"AI Research Grant\",\n  \"description\": \"Funding for advanced AI research projects\",\n  \"amount\": 50000.00\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/grants", "host": ["{{base_url}}"], "path": ["api", "grants"] }
+          }
+        },
+        {
+          "name": "List Grants",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/grants", "host": ["{{base_url}}"], "path": ["api", "grants"] }
+          }
+        },
+        {
+          "name": "Get Grant by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/grants/:grantId", "host": ["{{base_url}}"], "path": ["api", "grants", ":grantId"], "variable": [{ "key": "grantId", "value": "" }] }
+          }
+        },
+        {
+          "name": "Update Grant",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Grant Title\",\n  \"amount\": 75000.00\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/grants/:grantId", "host": ["{{base_url}}"], "path": ["api", "grants", ":grantId"], "variable": [{ "key": "grantId", "value": "" }] }
+          }
+        },
+        {
+          "name": "Delete Grant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/grants/:grantId", "host": ["{{base_url}}"], "path": ["api", "grants", ":grantId"], "variable": [{ "key": "grantId", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Apply for Grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposal\": \"My detailed research proposal for this grant funding opportunity.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/grants/:grantId/apply", "host": ["{{base_url}}"], "path": ["api", "grants", ":grantId", "apply"], "variable": [{ "key": "grantId", "value": "" }] }
+          }
+        },
+        {
+          "name": "List Grant Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/grants/:grantId/applications", "host": ["{{base_url}}"], "path": ["api", "grants", ":grantId", "applications"], "variable": [{ "key": "grantId", "value": "" }] }
+          }
+        },
+        {
+          "name": "Get Application by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/applications/:appId", "host": ["{{base_url}}"], "path": ["api", "applications", ":appId"], "variable": [{ "key": "appId", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          }
+        }
+      ]
+    }
+  ]
+}
